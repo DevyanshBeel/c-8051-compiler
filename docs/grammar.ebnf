@@ -1,0 +1,63 @@
+(* EBNF Grammar for C-subset targeting 8051 *)
+(* keeping this limited -- no pointers, no floats, no structs for now *)
+(* this is the language we're actually trying to compile, not full C *)
+
+program         = { function_def } ;
+
+function_def    = type_spec IDENTIFIER "(" [ param_list ] ")" block ;
+
+param_list      = param { "," param } ;
+param           = type_spec IDENTIFIER ;
+
+type_spec       = "int"
+                | "char"
+                | "void" ;
+
+block           = "{" { statement } "}" ;
+
+statement       = var_decl
+                | assign_stmt
+                | if_stmt
+                | while_stmt
+                | return_stmt
+                | expr_stmt ;
+
+var_decl        = type_spec IDENTIFIER [ "=" expr ] ";" ;
+
+assign_stmt     = IDENTIFIER "=" expr ";" ;
+
+if_stmt         = "if" "(" expr ")" block [ "else" block ] ;
+
+while_stmt      = "while" "(" expr ")" block ;
+
+return_stmt     = "return" [ expr ] ";" ;
+
+expr_stmt       = expr ";" ;
+
+expr            = comparison ;
+
+comparison      = addition { ( "==" | "!=" | "<" | ">" | "<=" | ">=" ) addition } ;
+
+addition        = term { ( "+" | "-" ) term } ;
+
+term            = unary { ( "*" | "/" ) unary } ;
+
+(* no address-of or deref, just logical not and negate *)
+unary           = [ "-" | "!" ] primary ;
+
+primary         = NUMBER
+                | CHAR_LITERAL
+                | IDENTIFIER
+                | IDENTIFIER "(" [ arg_list ] ")"
+                | "(" expr ")" ;
+
+arg_list        = expr { "," expr } ;
+
+(* terminals *)
+NUMBER          = DIGIT { DIGIT } ;
+(* TODO: maybe add hex literals later, 8051 asm uses them constantly *)
+IDENTIFIER      = LETTER { LETTER | DIGIT | "_" } ;
+CHAR_LITERAL    = "'" CHARACTER "'" ;
+
+LETTER          = "a" | ... | "z" | "A" | ... | "Z" | "_" ;
+DIGIT           = "0" | ... | "9" ;
